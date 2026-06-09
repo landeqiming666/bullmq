@@ -57,6 +57,38 @@ The `QueueEvents` class is implemented using [Redis streams](https://redis.io/to
 The event stream is auto-trimmed so that its size does not grow too much, by default it is \~10.000 events, but this can be configured with the `streams.events.maxLen` option.
 {% endhint %}
 
+### Real-time progress
+
+`QueueEvents` is useful when a producer, dashboard, or another service needs to
+observe progress without running in the same process as the worker. The worker
+can update a job with structured progress data, and the listener can receive it
+from anywhere that can connect to Redis:
+
+```typescript
+import { QueueEvents, Worker } from 'bullmq';
+
+const worker = new Worker('Paint', async job => {
+  await job.updateProgress({ step: 'mixing', completed: 1, total: 3 });
+  await mixPaint(job.data);
+
+  await job.updateProgress({ step: 'spraying', completed: 2, total: 3 });
+  await sprayPaint(job.data);
+
+  await job.updateProgress({ step: 'drying', completed: 3, total: 3 });
+  await dryPaint(job.data);
+});
+
+const queueEvents = new QueueEvents('Paint');
+
+queueEvents.on('progress', ({ jobId, data }) => {
+  console.log(`Job ${jobId} progress`, data);
+});
+```
+
+When several jobs are added with `addBulk`, the listener receives events for
+each job id. When a logical batch is modeled as one job, the progress payload can
+describe how much of that batch has been processed.
+
 ### Manual trim events
 
 In case you need to trim your events manually, you can use **`trimEvents`** method:

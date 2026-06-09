@@ -22,6 +22,7 @@
   - [Removing Jobs](guide/queues/removing-jobs.md)
 - [Workers](guide/workers/README.md)
   - [Auto-removal of jobs](guide/workers/auto-removal-of-jobs.md)
+  - [Working with batches](guide/workers/batches.md)
   - [Concurrency](guide/workers/concurrency.md)
   - [Graceful shutdown](guide/workers/graceful-shutdown.md)
   - [Cancelling jobs](guide/workers/cancelling-jobs.md)
